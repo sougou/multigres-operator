@@ -1,0 +1,88 @@
+---
+namespaceOverride: ""
+
+image:
+  repository: ghcr.io/numtide/multigres-operator
+  pullPolicy: IfNotPresent
+  tag: ""
+
+imagePullSecrets: []
+replicaCount: 1
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations:
+  kubectl.kubernetes.io/default-container: manager
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - "ALL"
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 64Mi
+
+leaderElection:
+  enabled: true
+
+healthProbe:
+  bindAddress: ":8081"
+
+metrics:
+  bindAddress: "0"
+  secure: true
+  certPath: ""
+  certName: "tls.crt"
+  certKey: "tls.key"
+
+webhook:
+  certPath: ""
+  certName: "tls.crt"
+  certKey: "tls.key"
+
+enableHTTP2: false
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8081
+  initialDelaySeconds: 15
+  periodSeconds: 20
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: 8081
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+volumes: []
+volumeMounts: []
+terminationGracePeriodSeconds: 10
+rbac:
+  create: true
+
+managerArgs:
+- --leader-elect
+- --health-probe-bind-address=:8081

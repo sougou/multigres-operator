@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "multigres-operator.fullname" . }}-controller-manager
+  namespace: {{ include "multigres-operator.namespace" . }}
+  labels:
+    control-plane: controller-manager
+    {{- include "multigres-operator.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "multigres-operator.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "multigres-operator.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "multigres-operator.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      containers:
+      - name: manager
+        image: {{ include "multigres-operator.image" . }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        command:
+        - /manager
+        args:
+        {{- if .Values.leaderElection.enabled }}
+        - --leader-elect
+        {{- end }}
+        - --health-probe-bind-address={{ .Values.healthProbe.bindAddress }}
+        {{- if .Values.metrics.bindAddress }}
+        - --metrics-bind-address={{ .Values.metrics.bindAddress }}
+        {{- end }}
+        {{- if .Values.metrics.secure }}
+        - --metrics-secure=true
+        {{- else }}
+        - --metrics-secure=false
+        {{- end }}
+        {{- if .Values.enableHTTP2 }}
+        - --enable-http2=true
+        {{- end }}
+        {{- if .Values.webhook.certPath }}
+        - --webhook-cert-path={{ .Values.webhook.certPath }}
+        - --webhook-cert-name={{ .Values.webhook.certName }}
+        - --webhook-cert-key={{ .Values.webhook.certKey }}
+        {{- end }}
+        {{- if .Values.metrics.certPath }}
+        - --metrics-cert-path={{ .Values.metrics.certPath }}
+        - --metrics-cert-name={{ .Values.metrics.certName }}
+        - --metrics-cert-key={{ .Values.metrics.certKey }}
+        {{- end }}
+        securityContext:
+          {{- toYaml .Values.securityContext | nindent 10 }}
+        livenessProbe:
+          {{- toYaml .Values.livenessProbe | nindent 10 }}
+        readinessProbe:
+          {{- toYaml .Values.readinessProbe | nindent 10 }}
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+        {{- with .Values.volumeMounts }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      volumes:
+      {{- with .Values.volumes }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

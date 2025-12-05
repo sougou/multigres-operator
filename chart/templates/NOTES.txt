@@ -1,0 +1,49 @@
+Thank you for installing {{ .Chart.Name }}!
+
+Your release is named {{ .Release.Name }}.
+
+The Multigres Operator has been deployed to namespace: {{ include "multigres-operator.namespace" . }}
+
+To learn more about the release, try:
+
+  $ helm status {{ .Release.Name }} -n {{ .Release.Namespace }}
+  $ helm get all {{ .Release.Name }} -n {{ .Release.Namespace }}
+
+To check the operator deployment status:
+
+  $ kubectl get deployment -n {{ include "multigres-operator.namespace" . }}
+  $ kubectl get pods -n {{ include "multigres-operator.namespace" . }}
+
+To view the operator logs:
+
+  $ kubectl logs -n {{ include "multigres-operator.namespace" . }} -l control-plane=controller-manager -f
+
+The following CRDs have been installed:
+  - etcds.multigres.com
+  - multigateways.multigres.com
+  - multiorches.multigres.com
+  - multipoolers.multigres.com
+
+To create a sample Etcd resource:
+
+  $ kubectl apply -f - <<EOF
+  apiVersion: multigres.com/v1alpha1
+  kind: Etcd
+  metadata:
+    name: sample-etcd
+    namespace: default
+  spec: {}
+  EOF
+
+To create a sample MultiGateway resource:
+
+  $ kubectl apply -f - <<EOF
+  apiVersion: multigres.com/v1alpha1
+  kind: MultiGateway
+  metadata:
+    name: sample-gateway
+    namespace: default
+  spec: {}
+  EOF
+
+For more information, visit: https://github.com/numtide/multigres-operator
