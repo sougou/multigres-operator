@@ -1,0 +1,34 @@
+---
+apiVersion: multigres.com/v1alpha1
+kind: MultiPooler
+metadata:
+  name: basic-pooler
+spec:
+  replicas: 1
+  cellName: basic
+
+  # Container images (using defaults if not specified)
+  # multiPooler:
+  #   image: "ghcr.io/numtide/multipooler:latest"
+  # pgctld:
+  #   image: "ghcr.io/numtide/pgctld:latest"
+  postgres:
+    image: "postgres:16"
+
+  # Ports
+  httpPort: 15200
+  grpcPort: 15270
+  postgresPort: 5432
+
+  # Storage for PostgreSQL data
+  storageSize: "1Gi"
+
+  # Resource limits for local/dev environments
+  # multiPooler:
+  #   resources:
+  #     requests:
+  #       cpu: "50m"
+  #       memory: "64Mi"
+  #     limits:
+  #       cpu: "200m"
+  #       memory: "256Mi"

@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - etcd.yaml
   - multigateway.yaml
+  - multipooler.yaml
 
 labels:
   - pairs:
