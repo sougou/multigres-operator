@@ -2,9 +2,9 @@
 namespaceOverride: ""
 
 image:
-  repository: ghcr.io/numtide/multigres-operator
+  repository: teaglebuilt/multigres-operator
   pullPolicy: IfNotPresent
-  tag: "1c724f1e2bb7072a206a7ee8828914f0069d97cc"
+  tag: "50316ab-dirty"
 
 imagePullSecrets: []
 replicaCount: 1
