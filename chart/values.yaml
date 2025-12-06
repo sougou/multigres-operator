@@ -3,8 +3,8 @@ namespaceOverride: ""
 
 image:
   repository: teaglebuilt/multigres-operator
-  pullPolicy: IfNotPresent
-  tag: "50316ab-dirty"
+  pullPolicy: Always
+  tag: "test"
 
 imagePullSecrets: []
 replicaCount: 1

@@ -107,6 +107,8 @@ func buildMultiPoolerContainer(mp *multigresv1alpha1.MultiPooler) corev1.Contain
 	return corev1.Container{
 		Name:      "multipooler",
 		Image:     image,
+		Command:   mp.Spec.MultiPooler.Command,
+		Args:      mp.Spec.MultiPooler.Args,
 		Resources: mp.Spec.MultiPooler.Resources,
 		Env:       buildMultiPoolerEnv(mp),
 		Ports:     buildMultiPoolerContainerPorts(mp),
@@ -123,6 +125,8 @@ func buildPgctldContainer(mp *multigresv1alpha1.MultiPooler) corev1.Container {
 	return corev1.Container{
 		Name:      "pgctld",
 		Image:     image,
+		Command:   mp.Spec.Pgctld.Command,
+		Args:      mp.Spec.Pgctld.Args,
 		Resources: mp.Spec.Pgctld.Resources,
 		Env:       buildPgctldEnv(mp),
 	}
@@ -138,6 +142,8 @@ func buildPostgresContainer(mp *multigresv1alpha1.MultiPooler) corev1.Container 
 	return corev1.Container{
 		Name:      "postgres",
 		Image:     image,
+		Command:   mp.Spec.Postgres.Command,
+		Args:      mp.Spec.Postgres.Args,
 		Resources: mp.Spec.Postgres.Resources,
 		Env:       buildPostgresEnv(mp),
 		Ports:     buildPostgresContainerPorts(mp),

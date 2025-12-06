@@ -179,9 +179,22 @@ type MultiPoolerContainerSpec struct {
 	// +optional
 	Image string `json:"image,omitempty"`
 
+	// Command is the entrypoint array. Not executed within a shell.
+	// +optional
+	Command []string `json:"command,omitempty"`
+
+	// Args are arguments to the entrypoint.
+	// +optional
+	Args []string `json:"args,omitempty"`
+
 	// Resources defines the resource requirements for this container.
 	// +optional
 	Resources corev1.ResourceRequirements `json:"resources,omitempty"`
+
+	// Env is a list of environment variables to set in the container.
+	// These are merged with the default environment variables.
+	// +optional
+	Env []corev1.EnvVar `json:"env,omitempty"`
 }
 
 func init() {

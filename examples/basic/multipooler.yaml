@@ -7,11 +7,21 @@ spec:
   replicas: 1
   cellName: basic
   multiPooler:
-    image: "teaglebuilt/multigres-operator:50316ab-dirty"
+    image: "teaglebuilt/multigres-operator:test"
   pgctld:
-    image: "ghcr.io/numtide/pgctld:latest"
+    # Placeholder until real pgctld image exists
+    image: "busybox:latest"
+    command: [ "sleep", "infinity" ]
   postgres:
     image: "postgres:16"
+    env:
+    - name: POSTGRES_PASSWORD
+      value: "password"
+    # - name: POSTGRES_PASSWORD
+    #   valueFrom:
+    #     secretKeyRef:
+    #       name: postgres-secret
+    #       key: password
   httpPort: 15200
   grpcPort: 15270
   postgresPort: 5432
