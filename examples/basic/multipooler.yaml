@@ -16,10 +16,3 @@ spec:
   grpcPort: 15270
   postgresPort: 5432
   storageSize: "1Gi"
-  resources:
-    requests:
-      cpu: "50m"
-      memory: "64Mi"
-    limits:
-      cpu: "200m"
-      memory: "256Mi"

@@ -438,9 +438,9 @@ helm-template: ## Template the Helm chart for debugging
 		--set image.tag=$(VERSION_SHORT)
 
 .PHONY: helm-install
-helm-install: kind-up container kind-load ## Install the Helm chart to Kind cluster
+helm-install: container
 	@echo "==> Installing Helm chart '$(HELM_CHART_NAME)' as release '$(HELM_RELEASE_NAME)'..."
-	KUBECONFIG=$(KIND_KUBECONFIG) $(HELM) install $(HELM_RELEASE_NAME) $(HELM_CHART_PATH) \
+	$(HELM) install $(HELM_RELEASE_NAME) $(HELM_CHART_PATH) \
 		--namespace $(HELM_NAMESPACE) \
 		--create-namespace \
 		--set image.tag=$(VERSION_SHORT) \
@@ -449,9 +449,9 @@ helm-install: kind-up container kind-load ## Install the Helm chart to Kind clus
 	@echo "Check status: KUBECONFIG=$(KIND_KUBECONFIG) kubectl get pods -n $(HELM_NAMESPACE)"
 
 .PHONY: helm-upgrade
-helm-upgrade: container kind-load ## Upgrade the Helm chart in Kind cluster
+helm-upgrade: container
 	@echo "==> Upgrading Helm chart '$(HELM_CHART_NAME)'..."
-	KUBECONFIG=$(KIND_KUBECONFIG) $(HELM) upgrade $(HELM_RELEASE_NAME) $(HELM_CHART_PATH) \
+	$(HELM) upgrade $(HELM_RELEASE_NAME) $(HELM_CHART_PATH) \
 		--namespace $(HELM_NAMESPACE) \
 		--set image.tag=$(VERSION_SHORT) \
 		--wait
@@ -460,7 +460,7 @@ helm-upgrade: container kind-load ## Upgrade the Helm chart in Kind cluster
 .PHONY: helm-uninstall
 helm-uninstall: ## Uninstall the Helm chart from Kind cluster
 	@echo "==> Uninstalling Helm chart '$(HELM_RELEASE_NAME)'..."
-	KUBECONFIG=$(KIND_KUBECONFIG) $(HELM) uninstall $(HELM_RELEASE_NAME) \
+	$(HELM) uninstall $(HELM_RELEASE_NAME) \
 		--namespace $(HELM_NAMESPACE)
 	@echo "==> Helm chart uninstalled successfully!"
 

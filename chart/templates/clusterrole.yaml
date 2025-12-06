@@ -36,6 +36,7 @@ rules:
   resources:
   - etcds
   - multigateways
+  - multipoolers
   verbs:
   - create
   - delete
@@ -49,6 +50,7 @@ rules:
   resources:
   - etcds/finalizers
   - multigateways/finalizers
+  - multipoolers/finalizers
   verbs:
   - update
 - apiGroups:
@@ -56,6 +58,7 @@ rules:
   resources:
   - etcds/status
   - multigateways/status
+  - multipoolers/status
   verbs:
   - get
   - patch
