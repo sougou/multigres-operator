@@ -1,0 +1,7 @@
+---
+apiVersion: v2
+name: multigres-operator
+description: A Kubernetes operator for managing Multigres components including Etcd, MultiGateway, MultiOrch, and MultiPooler
+type: application
+version: 0.1.0
+appVersion: "0.0.1-dev"

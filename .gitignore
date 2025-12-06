@@ -15,6 +15,10 @@ cover.out
 cover.html
 coverage/
 
+# ignore binary
+multigres-operator
+# docker buildx cross-platform build file
+Dockerfile.cross
 # kubebuilder
 bin/
 

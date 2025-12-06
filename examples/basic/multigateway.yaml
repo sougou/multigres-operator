@@ -1,0 +1,20 @@
+---
+apiVersion: multigres.com/v1alpha1
+kind: MultiGateway
+metadata:
+  name: basic-gateway
+spec:
+  image: "ghcr.io/numtide/multigres-operator:1c724f1e2bb7072a206a7ee8828914f0069d97cc"
+  replicas: 1
+  cellName: basic
+  serviceType: ClusterIP
+  httpPort: 15100
+  grpcPort: 15170
+  postgresPort: 15432
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "256Mi"

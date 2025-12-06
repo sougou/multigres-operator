@@ -38,6 +38,7 @@ import (
 	multigresv1alpha1 "github.com/numtide/multigres-operator/api/v1alpha1"
 	etcdcontroller "github.com/numtide/multigres-operator/pkg/resource-handler/controller/etcd"
 	multigatewaycontroller "github.com/numtide/multigres-operator/pkg/resource-handler/controller/multigateway"
+	multipoolercontroller "github.com/numtide/multigres-operator/pkg/resource-handler/controller/multipooler"
 	// +kubebuilder:scaffold:imports
 )
 
@@ -255,6 +256,13 @@ func main() {
 		Scheme: mgr.GetScheme(),
 	}).SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "unable to create controller", "controller", "MultiGateway")
+		os.Exit(1)
+	}
+	if err := (&multipoolercontroller.MultiPoolerReconciler{
+		Client: mgr.GetClient(),
+		Scheme: mgr.GetScheme(),
+	}).SetupWithManager(mgr); err != nil {
+		setupLog.Error(err, "unable to create controller", "controller", "MultiPooler")
 		os.Exit(1)
 	}
 	// +kubebuilder:scaffold:builder

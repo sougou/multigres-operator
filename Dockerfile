@@ -9,9 +9,12 @@ ARG TARGETOS
 ARG TARGETARCH
 
 WORKDIR /workspace
-# Copy the Go Modules manifests
-COPY go.mod go.mod
-COPY go.sum go.sum
+
+# Copy the Go Modules manifests for all modules (required for replace directives)
+COPY go.mod go.sum ./
+COPY api/go.mod api/go.sum ./api/
+COPY pkg/resource-handler/go.mod pkg/resource-handler/go.sum ./pkg/resource-handler/
+
 # cache deps before building and copying source so that we don't need to re-download as much
 # and so that source changes don't invalidate our downloaded layer
 RUN go mod download

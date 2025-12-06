@@ -1,0 +1,16 @@
+---
+apiVersion: multigres.com/v1alpha1
+kind: Etcd
+metadata:
+  name: basic-etcd
+spec:
+  replicas: 3
+  cellName: basic
+  storageSize: "1Gi"
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "256Mi"

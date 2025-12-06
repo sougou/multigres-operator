@@ -69,6 +69,12 @@ KIND_CLUSTER_E2E ?= multigres-operator-test-e2e
 # Local kubeconfig for kind cluster (doesn't modify user's ~/.kube/config)
 KIND_KUBECONFIG ?= $(shell pwd)/kubeconfig.yaml
 
+# Helm configuration
+HELM_CHART_NAME ?= multigres-operator
+HELM_CHART_PATH ?= chart
+HELM_RELEASE_NAME ?= multigres-operator
+HELM_NAMESPACE ?= multigres-operator-system
+
 # Setting SHELL to bash allows bash commands to be executed by recipes.
 # Options are set to exit when a recipe line exits non-zero or a piped command fails.
 SHELL = /usr/bin/env bash -o pipefail
@@ -86,6 +92,7 @@ KUSTOMIZE ?= $(LOCALBIN)/kustomize
 CONTROLLER_GEN ?= $(LOCALBIN)/controller-gen
 ENVTEST ?= $(LOCALBIN)/setup-envtest
 GOLANGCI_LINT = $(LOCALBIN)/golangci-lint
+HELM ?= helm
 
 ## Tool Versions
 # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize
@@ -131,6 +138,14 @@ help: ## Display this help.
 .PHONY: manifests
 manifests: controller-gen ## Generate WebhookConfiguration, ClusterRole and CustomResourceDefinition objects.
 	$(CONTROLLER_GEN) rbac:roleName=manager-role crd webhook paths="./api/..." output:crd:artifacts:config=config/crd/bases
+	@$(MAKE) sync-crds
+
+.PHONY: sync-crds
+sync-crds: ## Sync CRDs from config/crd/bases to chart/crds
+	@echo "==> Syncing CRDs to Helm chart..."
+	@mkdir -p $(HELM_CHART_PATH)/crds
+	@cp config/crd/bases/*.yaml $(HELM_CHART_PATH)/crds/
+	@echo "==> CRDs synced to $(HELM_CHART_PATH)/crds/"
 
 .PHONY: generate
 generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and DeepCopyObject method implementations.
@@ -412,6 +427,54 @@ kind-down: ## Delete the kind cluster
 	$(KIND) delete cluster --name $(KIND_CLUSTER)
 	@rm -f $(KIND_KUBECONFIG)
 	@echo "==> Cluster and kubeconfig deleted"
+
+##@ Helm
+
+.PHONY: helm-template
+helm-template: ## Template the Helm chart for debugging
+	@echo "==> Templating Helm chart..."
+	$(HELM) template $(HELM_RELEASE_NAME) $(HELM_CHART_PATH) \
+		--namespace $(HELM_NAMESPACE) \
+		--set image.tag=$(VERSION_SHORT)
+
+.PHONY: helm-install
+helm-install: container
+	@echo "==> Installing Helm chart '$(HELM_CHART_NAME)' as release '$(HELM_RELEASE_NAME)'..."
+	$(HELM) install $(HELM_RELEASE_NAME) $(HELM_CHART_PATH) \
+		--namespace $(HELM_NAMESPACE) \
+		--create-namespace \
+		--set image.tag=$(VERSION_SHORT) \
+		--wait
+	@echo "==> Helm chart installed successfully!"
+	@echo "Check status: KUBECONFIG=$(KIND_KUBECONFIG) kubectl get pods -n $(HELM_NAMESPACE)"
+
+.PHONY: helm-upgrade
+helm-upgrade: container
+	@echo "==> Upgrading Helm chart '$(HELM_CHART_NAME)'..."
+	$(HELM) upgrade $(HELM_RELEASE_NAME) $(HELM_CHART_PATH) \
+		--namespace $(HELM_NAMESPACE) \
+		--set image.tag=$(VERSION_SHORT) \
+		--wait
+	@echo "==> Helm chart upgraded successfully!"
+
+.PHONY: helm-uninstall
+helm-uninstall: ## Uninstall the Helm chart from Kind cluster
+	@echo "==> Uninstalling Helm chart '$(HELM_RELEASE_NAME)'..."
+	$(HELM) uninstall $(HELM_RELEASE_NAME) \
+		--namespace $(HELM_NAMESPACE)
+	@echo "==> Helm chart uninstalled successfully!"
+
+.PHONY: helm-lint
+helm-lint: ## Lint the Helm chart
+	@echo "==> Linting Helm chart..."
+	$(HELM) lint $(HELM_CHART_PATH)
+
+.PHONY: helm-package
+helm-package: ## Package the Helm chart
+	@echo "==> Packaging Helm chart..."
+	@mkdir -p dist
+	$(HELM) package $(HELM_CHART_PATH) -d dist
+	@echo "==> Helm chart packaged in dist/"
 
 ##@ Dependencies
 

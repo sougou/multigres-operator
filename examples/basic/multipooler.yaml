@@ -1,0 +1,28 @@
+---
+apiVersion: multigres.com/v1alpha1
+kind: MultiPooler
+metadata:
+  name: basic-pooler
+spec:
+  replicas: 1
+  cellName: basic
+  multiPooler:
+    image: "teaglebuilt/multigres-operator:test"
+  pgctld:
+    # Placeholder until real pgctld image exists
+    image: "busybox:latest"
+    command: [ "sleep", "infinity" ]
+  postgres:
+    image: "postgres:16"
+    env:
+    - name: POSTGRES_PASSWORD
+      value: "password"
+    # - name: POSTGRES_PASSWORD
+    #   valueFrom:
+    #     secretKeyRef:
+    #       name: postgres-secret
+    #       key: password
+  httpPort: 15200
+  grpcPort: 15270
+  postgresPort: 5432
+  storageSize: "1Gi"
